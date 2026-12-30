@@ -1,0 +1,14 @@
+[tools]
+uv = "0.14.0"
+
+[tasks.submodule]
+run = "git submodule update --init --depth 1 upstream"
+
+# CI runs check and build. `build` writes the release files to dist.
+[tasks.check]
+depends = ["submodule"]
+run = "uv run --locked pytest -q"
+
+[tasks.build]
+depends = ["submodule"]
+run = "uv run --locked python -m t3os_remix --out dist"

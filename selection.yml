@@ -1,0 +1,65 @@
+# Files of upstream that go into the archive. A path without a target keeps its place below stick/root.
+# Left out on purpose: disks, kernel, GRUB, Wi-Fi, netplan, gai.conf, chrony, sshd and cloud-init settings, and the
+# watchdog. Oracle's image owns those. codex/hooks.json only announces upstream releases, which are for amd64 PCs.
+root:
+  - etc/apt/apt.conf.d/53t3os-apps
+  - etc/claude-code/managed-settings.json
+  - etc/gtk-3.0/settings.ini
+  - etc/gtk-4.0/settings.ini
+  - etc/needrestart/conf.d/90-t3os.conf
+  - etc/security/limits.d/90-t3os.conf
+  - etc/sysctl.d/90-t3os.conf
+  - etc/systemd/system/t3os-firewall.service
+  - etc/systemd/system/t3os-firstboot.service
+  - etc/systemd/system/t3os-tailscale.service
+  - etc/systemd/user.conf.d/90-t3os.conf
+  - etc/systemd/user/t3os-display.service
+  - etc/systemd/user/t3os-panel.service
+  - etc/systemd/user/t3os-space-.slice.d/90-limit.conf
+  - etc/systemd/user/t3os-spaced.service
+  - etc/systemd/user/t3os-update-agents.service
+  - etc/systemd/user/t3os-update-agents.timer
+  - etc/systemd/user/t3os-wm.service
+  - etc/t3os/AGENTS.md
+  - etc/t3os/firewall.nft
+  - etc/tmpfiles.d/t3os-spaces.conf
+  - etc/tmpfiles.d/t3os-terminals.conf
+  - etc/update-motd.d/01-t3os
+  - etc/xdg/t3os/Xresources
+  - etc/xdg/t3os/openbox-menu.xml
+  - etc/xdg/t3os/tint2rc
+  - usr/local/bin/google-chrome
+  - usr/local/bin/t3os
+  - usr/local/bin/t3os-space
+  - usr/local/bin/t3os-update-agents
+  - usr/local/lib/t3os/agent-shell.sh
+  - usr/local/lib/t3os/clock.py
+  - usr/local/lib/t3os/console
+  - usr/local/lib/t3os/desktop_mcp.py
+  - usr/local/lib/t3os/packages.sh
+  - usr/local/lib/t3os/panel
+  - usr/local/lib/t3os/release
+  - usr/local/lib/t3os/wait_button.py
+  - usr/local/sbin/t3os-desktop-setup
+  - usr/local/sbin/t3os-firstboot
+  - usr/local/sbin/t3os-tailscale-join
+  - usr/local/share/applications/com.google.Chrome.desktop
+  - usr/local/share/applications/t3os-chrome.desktop
+  - usr/local/share/dbus-1/services/org.freedesktop.portal.Desktop.service
+  - usr/local/share/fonts/t3os/IBMPlexSansCondensed-Medium.ttf
+  - usr/local/share/fonts/t3os/OFL-IBMPlexSansCondensed.txt
+  - usr/local/share/fonts/t3os/OFL-SpecialGothicExpandedOne.txt
+  - usr/local/share/fonts/t3os/SpecialGothicExpandedOne-Regular.ttf
+  - usr/local/share/t3os/desktop.png
+  - usr/local/share/themes/t3os/openbox-3/close.xbm
+  - usr/local/share/themes/t3os/openbox-3/iconify.xbm
+  - usr/local/share/themes/t3os/openbox-3/max.xbm
+  - usr/local/share/themes/t3os/openbox-3/max_toggled.xbm
+  - usr/local/share/themes/t3os/openbox-3/themerc
+  - usr/share/glib-2.0/schemas/90_t3os.gschema.override
+other:
+  LICENSE: usr/local/share/doc/t3os/LICENSE
+  bin/t3os-doctor: usr/local/bin/t3os-doctor
+  # Upstream runs this one over SSH from the setup computer. Here the host runs it itself.
+  stick/desktop.sh: usr/local/lib/t3os/desktop-user
+  stick/install-linux-user.sh: usr/local/share/t3os/install-linux-user.sh
