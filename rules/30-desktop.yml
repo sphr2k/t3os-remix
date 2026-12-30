@@ -31,7 +31,7 @@ path: usr/local/lib/t3os/desktop-user
 rule: {kind: command, regex: '^r\s+.sudo /usr/local/sbin/t3os-desktop-setup --enable-services'}
 fix: ''
 ---
-# Upstream releases are for amd64 PCs. This host gets its updates from sphr2k/cloud.
+# Upstream releases are for amd64 PCs. This host gets releases of sphr2k/t3os-remix, installed with t3os-bootstrap.
 id: no-upstream-updates
 language: json
 path: etc/claude-code/managed-settings.json

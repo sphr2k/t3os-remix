@@ -3,9 +3,6 @@ on:
   pull_request:
   push:
     branches: [main]
-  # Shows that the build still works, and renews the signature with the current sphr2k/ci.
-  schedule:
-    - cron: "17 2 1 * *"
   workflow_dispatch:
 permissions:
   contents: write
