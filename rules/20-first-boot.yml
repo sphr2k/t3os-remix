@@ -1,0 +1,72 @@
+# First boot without the parts that own a PC: disks, host name, kernel, GRUB and the removal of snap, which runs
+# Oracle's cloud agent.
+id: load-oci-steps
+language: bash
+path: usr/local/sbin/t3os-firstboot
+rule: {kind: command, regex: '^\.\s+/usr/local/lib/t3os/storage\.sh$'}
+fix: . /usr/local/lib/t3os/oci.sh
+---
+id: no-storage
+language: bash
+path: usr/local/sbin/t3os-firstboot
+rule: {kind: command, regex: '^step\s+storage\s'}
+fix: ''
+---
+id: no-hostname
+language: bash
+path: usr/local/sbin/t3os-firstboot
+rule: {kind: command, regex: '^step\s+name\s'}
+fix: ''
+---
+id: keep-snap
+language: bash
+path: usr/local/sbin/t3os-firstboot
+rule: {kind: command, regex: 'unwanted_packages\[@\]'}
+fix: ''
+---
+id: keep-grub
+language: bash
+path: usr/local/sbin/t3os-firstboot
+rule: {kind: command, regex: '^update-grub$'}
+fix: ''
+---
+id: no-full-upgrade
+language: bash
+path: usr/local/sbin/t3os-firstboot
+rule: {kind: command, regex: '\sfull-upgrade$'}
+fix: ''
+---
+id: keep-kernel
+language: bash
+path: usr/local/sbin/t3os-firstboot
+rule: {kind: command, regex: '\sinstall\s+"\$kernel_package"$'}
+fix: ''
+---
+id: tool-failure-fails
+language: bash
+path: usr/local/sbin/t3os-firstboot
+rule:
+  kind: list
+  regex: '^as_user\s+"\$1"\s+\|\|\s+echo\s'
+fix: 'as_user "$1" || { echo "t3os: $2 failed"; return 1; }'
+---
+id: user-desktop
+language: bash
+path: usr/local/sbin/t3os-firstboot
+rule: {kind: command, regex: '^try_step\s+t3code\s'}
+fix: |-
+  try_step t3code "installing T3 Code"
+  try_step desktop_user "setting up the agent screens"
+---
+id: ready-only-when-complete
+language: bash
+path: usr/local/sbin/t3os-firstboot
+rule:
+  kind: if_statement
+  has: {kind: command, regex: '^find\s.*-mmin\s+\+10$', stopBy: end}
+fix: |-
+  ((${#failed[@]})) || try_step verify "checking the ARM64 tools"
+  if ((${#failed[@]})); then
+    status "${failed[*]} failed, retrying in 20 s: $(last_line "${failed[0]}")"
+    exit 1
+  fi

@@ -1,0 +1,114 @@
+# ARM64 builds of the tools that upstream downloads for amd64.
+id: comment
+language: bash
+path: usr/local/share/t3os/install-linux-user.sh
+rule: {kind: comment, regex: '^# x86_64 only'}
+fix: '# ARM64 only, changed by the remix. Safe to run again. Claude Code and Codex have their own steps in'
+---
+id: architecture
+language: bash
+path: usr/local/share/t3os/install-linux-user.sh
+rule:
+  kind: string
+  regex: '^"x86_64"$'
+  inside: {kind: binary_expression, has: {kind: string, regex: 'uname -m'}}
+fix: '"aarch64"'
+---
+id: architecture-message
+language: bash
+path: usr/local/share/t3os/install-linux-user.sh
+rule: {kind: raw_string, regex: 'x86_64 Linux only'}
+fix: "'This installer is for ARM64 Linux only.\\n'"
+---
+id: jq
+language: bash
+path: usr/local/share/t3os/install-linux-user.sh
+rule: {kind: command, regex: '^install_file\s+jq\s'}
+fix: install_file jq "https://github.com/jqlang/jq/releases/latest/download/jq-linux-arm64"
+---
+id: delta
+language: bash
+path: usr/local/share/t3os/install-linux-user.sh
+rule: {kind: command, regex: '^install_tarball\s+delta\s'}
+fix: |-
+  install_tarball delta \
+        "https://github.com/dandavison/delta/releases/download/${v}/delta-${v}-aarch64-unknown-linux-gnu.tar.gz" \
+        "delta-${v}-aarch64-unknown-linux-gnu/delta"
+---
+id: lazygit
+language: bash
+path: usr/local/share/t3os/install-linux-user.sh
+rule: {kind: command, regex: '^install_tarball\s+lazygit\s'}
+fix: |-
+  install_tarball lazygit \
+        "https://github.com/jesseduffield/lazygit/releases/download/${v}/lazygit_${v#v}_linux_arm64.tar.gz" \
+        "lazygit"
+---
+id: fd
+language: bash
+path: usr/local/share/t3os/install-linux-user.sh
+rule: {kind: command, regex: '^install_tarball\s+fd\s'}
+fix: |-
+  install_tarball fd \
+        "https://github.com/sharkdp/fd/releases/download/${v}/fd-${v}-aarch64-unknown-linux-musl.tar.gz" \
+        "fd-${v}-aarch64-unknown-linux-musl/fd"
+---
+id: ripgrep
+language: bash
+path: usr/local/share/t3os/install-linux-user.sh
+rule: {kind: command, regex: '^install_tarball\s+rg\s'}
+fix: |-
+  install_tarball rg \
+        "https://github.com/BurntSushi/ripgrep/releases/download/${v}/ripgrep-${v}-aarch64-unknown-linux-musl.tar.gz" \
+        "ripgrep-${v}-aarch64-unknown-linux-musl/rg"
+---
+id: just
+language: bash
+path: usr/local/share/t3os/install-linux-user.sh
+rule: {kind: command, regex: '^install_tarball\s+just\s'}
+fix: |-
+  install_tarball just \
+        "https://github.com/casey/just/releases/download/${v}/just-${v}-aarch64-unknown-linux-musl.tar.gz" \
+        "just"
+---
+id: tokei
+language: bash
+path: usr/local/share/t3os/install-linux-user.sh
+rule: {kind: command, regex: '^install_tarball\s+tokei\s'}
+fix: |-
+  install_tarball tokei \
+      "https://github.com/XAMPPRocky/tokei/releases/download/v12.1.2/tokei-aarch64-unknown-linux-gnu.tar.gz" \
+      "tokei"
+---
+id: yt-dlp
+language: bash
+path: usr/local/share/t3os/install-linux-user.sh
+rule: {kind: command, regex: '^install_file\s+yt-dlp\s'}
+fix: install_file yt-dlp "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_linux_aarch64"
+---
+id: ffmpeg-download
+language: bash
+path: usr/local/share/t3os/install-linux-user.sh
+rule: {kind: string, regex: 'ffmpeg-master-latest-linux64-gpl\.tar\.xz'}
+fix: '"https://github.com/BtbN/FFmpeg-Builds/releases/latest/download/ffmpeg-master-latest-linuxarm64-gpl.tar.xz"'
+---
+id: ffmpeg-install
+language: bash
+path: usr/local/share/t3os/install-linux-user.sh
+rule: {kind: command, regex: '^install\s.*ffmpeg-master-latest-linux64-gpl/bin'}
+fix: install -m 0755 "$dir"/ffmpeg-master-latest-linuxarm64-gpl/bin/{ffmpeg,ffprobe} "$BIN/"
+---
+id: hyperfine
+language: bash
+path: usr/local/share/t3os/install-linux-user.sh
+rule: {kind: command, regex: '^install_tarball\s+hyperfine\s'}
+fix: |-
+  install_tarball hyperfine \
+        "https://github.com/sharkdp/hyperfine/releases/download/${v}/hyperfine-${v}-aarch64-unknown-linux-musl.tar.gz" \
+        "hyperfine-${v}-aarch64-unknown-linux-musl/hyperfine"
+---
+id: go
+language: bash
+path: usr/local/share/t3os/install-linux-user.sh
+rule: {kind: string, regex: '\.linux-amd64\.tar\.gz"$'}
+fix: '"https://go.dev/dl/${v}.linux-arm64.tar.gz"'

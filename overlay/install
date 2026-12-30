@@ -1,0 +1,39 @@
+#!/bin/bash
+# Installs the archive on the running host, as root: install <revision>. t3os-bootstrap calls it after it has checked the
+# digest. The same revision again repeats only what has not finished. Another one runs every step again.
+set -euo pipefail
+umask 022
+revision=${1:?usage: install <revision>}
+state=/var/lib/t3os
+cd "$(dirname "$0")"
+. /etc/os-release
+[[ "$ID $VERSION_ID $(uname -m)" == "ubuntu 26.04 aarch64" ]] || {
+  echo "install: needs Ubuntu 26.04 on ARM64, this is $ID $VERSION_ID on $(uname -m)" >&2
+  exit 1
+}
+mkdir -p "$state"
+if [[ $(cat "$state/revision" 2>/dev/null) == "$revision" && -e $state/done ]]; then
+  echo "install: $revision is installed"
+  exit
+fi
+systemctl stop t3os-firstboot.service 2>/dev/null || true
+if [[ $(cat "$state/revision" 2>/dev/null) != "$revision" ]]; then
+  # The history only grows, so its step stays done.
+  find "$state" -maxdepth 1 \( -name '*.done' ! -name record.done -o -name done -o -name retry \) -delete
+  [[ ! -e $state/record.done ]] ||
+    sed "s/\"time\":\"[^\"]*\"/\"time\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"/" history.jsonl >>"$state/history.jsonl"
+fi
+[[ -e $state/record.done ]] || install -m 644 history.jsonl "$state/history.jsonl"
+# The person or an agent opens ports in this file.
+[[ ! -e /etc/t3os/firewall.nft ]] || rm root/etc/t3os/firewall.nft
+cp -R --remove-destination root/. /
+echo "$revision" >"$state/revision"
+sysctl --system >/dev/null
+# Agents fill /tmp, and Ubuntu keeps it in memory. From the next start it is on disk.
+systemctl mask tmp.mount
+systemctl daemon-reload
+systemctl enable --now t3os-firewall.service
+systemctl enable t3os-firstboot.service
+systemctl reset-failed t3os-firstboot.service 2>/dev/null || true
+systemctl start --no-block t3os-firstboot.service
+echo "install: started, see journalctl -fu t3os-firstboot"

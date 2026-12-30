@@ -1,0 +1,39 @@
+id: chrome
+language: bash
+path: usr/local/sbin/t3os-desktop-setup
+rule: {kind: word, regex: 'google-chrome-stable_current_amd64\.deb$'}
+fix: https://dl.google.com/linux/direct/google-chrome-stable_current_arm64.deb
+---
+# The setup of the login user, on the host itself instead of over SSH.
+id: run-here
+language: bash
+path: usr/local/lib/t3os/desktop-user
+rule: {kind: function_definition, has: {field: name, regex: '^r$'}}
+fix: 'r() { bash -c "$*"; }'
+---
+id: files-are-installed
+language: bash
+path: usr/local/lib/t3os/desktop-user
+rule:
+  kind: pipeline
+  has: {kind: command, regex: 'tar\s+-C\s+"\$here/root"'}
+fix: ''
+---
+id: doctor-is-installed
+language: bash
+path: usr/local/lib/t3os/desktop-user
+rule: {kind: redirected_statement, regex: '/bin/t3os-doctor"$'}
+fix: ''
+---
+id: setup-has-run
+language: bash
+path: usr/local/lib/t3os/desktop-user
+rule: {kind: command, regex: '^r\s+.sudo /usr/local/sbin/t3os-desktop-setup --enable-services'}
+fix: ''
+---
+# Upstream releases are for amd64 PCs. This host gets its updates from sphr2k/cloud.
+id: no-upstream-updates
+language: json
+path: etc/claude-code/managed-settings.json
+rule: {kind: string, regex: 't3os update --notice'}
+fix: '"true"'
